@@ -3,6 +3,12 @@ import "./nativePermissions";
 export const APK_MIME_TYPE = "application/vnd.android.package-archive";
 export const APK_DEFAULT_FILENAME = "VEXA-release.apk";
 
+/**
+ * Paste your direct hosted Android .apk link here (GitHub Releases or Google Drive),
+ * or configure APK_DOWNLOAD_URL / VITE_APK_DOWNLOAD_URL in environment variables.
+ */
+export const DIRECT_APK_DOWNLOAD_URL = "";
+
 const CUSTOM_HOSTED_APK_URL_KEY = "vexa_hosted_apk_url_v1";
 const APK_CONFIG_EVENT = "vexa-apk-config-changed";
 
@@ -79,13 +85,13 @@ export function normalizeHostedApkUrl(raw: string | null | undefined): string | 
   if (parsed.protocol !== "https:") return null;
   if (isDisallowedPrivateHost(parsed.hostname)) return null;
 
-  // Auto-convert Google Drive viewer links to direct download links
+  // Auto-convert Google Drive share links to direct APK download links with confirm=t
   if (parsed.hostname === "drive.google.com") {
-    const fileMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    const fileMatch = parsed.pathname.match(/\/d\/([a-zA-Z0-9_-]+)/);
     const idParam = parsed.searchParams.get("id");
     const fileId = fileMatch?.[1] || idParam;
     if (fileId && /^[a-zA-Z0-9_-]{10,}$/.test(fileId)) {
-      return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+      return `https://drive.google.com/uc?export=download&confirm=t&id=${encodeURIComponent(fileId)}`;
     }
   }
 
@@ -235,8 +241,9 @@ export function resolveHostedApkTarget(
     return makeTarget(serverUrl, "server", `/api/android/download-apk${versionSuffix}`);
   }
 
-  // 4. Client build-time VITE_APK_DOWNLOAD_URL
-  const envUrl = getEnvHostedApkUrl();
+  // 4. Client build-time VITE_APK_DOWNLOAD_URL or DIRECT_APK_DOWNLOAD_URL config constant
+  const envUrl =
+    getEnvHostedApkUrl() || normalizeHostedApkUrl(DIRECT_APK_DOWNLOAD_URL);
   if (envUrl) {
     return makeTarget(envUrl, "env");
   }
@@ -248,6 +255,42 @@ export function resolveHostedApkTarget(
   }
 
   return null;
+}
+
+export const SHARED_PUBLIC_APP_URL =
+  "https://ais-pre-5vfbhek3ev6xdznasdebxy-935240450498.asia-southeast1.run.app";
+
+/**
+ * Returns a ready-to-share download URL to send to anyone:
+ * - If a hosted direct .apk URL is configured, returns that exact .apk URL.
+ * - Otherwise returns the public VEXA Android install / download page URL.
+ */
+export function getShareableApkDownloadUrl(options: ResolveApkOptions = {}): {
+  url: string;
+  isDirectApk: boolean;
+} {
+  const target = resolveHostedApkTarget(options);
+  if (target) {
+    return {
+      url: target.hostedUrl,
+      isDirectApk: true,
+    };
+  }
+  if (typeof window === "undefined") {
+    return {
+      url: `${SHARED_PUBLIC_APP_URL}/download`,
+      isDirectApk: false,
+    };
+  }
+  const host = window.location.hostname;
+  const baseOrigin =
+    host === "localhost" || host === "127.0.0.1" || host.startsWith("ais-dev-")
+      ? SHARED_PUBLIC_APP_URL
+      : window.location.origin;
+  return {
+    url: `${baseOrigin}/download`,
+    isDirectApk: false,
+  };
 }
 
 /**

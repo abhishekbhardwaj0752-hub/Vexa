@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Check, CheckCircle2, Download, Share2, X } from "lucide-react";
 import {
   downloadRealHostedApk,
+  getShareableApkDownloadUrl,
   resolveHostedApkTarget,
   subscribeHostedApkConfigChange,
   type ResolveApkOptions,
@@ -104,15 +105,7 @@ export const InstallAndroidApkButton: React.FC<InstallAndroidApkButtonProps> = (
   }
 
   async function handleShareApkLinkClick() {
-    const target = resolveHostedApkTarget(apkOptions);
-    if (!target) {
-      // No hosted APK_DOWNLOAD_URL configured yet — open modal directly to the hosted .apk URL form
-      setOpenApkFormOnModal(true);
-      setModalOpen(true);
-      return;
-    }
-
-    const directShareUrl = target.hostedUrl;
+    const { url: directShareUrl } = getShareableApkDownloadUrl(apkOptions);
 
     // Prefer native mobile share sheet when supported on mobile devices
     if (
@@ -131,11 +124,9 @@ export const InstallAndroidApkButton: React.FC<InstallAndroidApkButtonProps> = (
         });
         return;
       } catch (err) {
-        // If user explicitly dismissed the native share sheet, stop quietly
         if (err instanceof Error && err.name === "AbortError") {
           return;
         }
-        // Otherwise fall back cleanly to clipboard copy
       }
     }
 
@@ -146,7 +137,6 @@ export const InstallAndroidApkButton: React.FC<InstallAndroidApkButtonProps> = (
         t("Link Copied! Share with anyone", "लिंक कॉपी हुआ! किसी के साथ भी साझा करें")
       );
     } else {
-      // Clipboard completely blocked — open modal so user can view/copy the URL
       setOpenApkFormOnModal(true);
       setModalOpen(true);
     }

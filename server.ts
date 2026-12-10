@@ -4442,10 +4442,10 @@ Never mention internal portals, APIs, URLs, domains, or bracketed citations ([1]
         return null;
       }
       if (host === "drive.google.com") {
-        const fileMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        const fileMatch = parsed.pathname.match(/\/d\/([a-zA-Z0-9_-]+)/);
         const fileId = fileMatch?.[1] || parsed.searchParams.get("id");
         if (fileId && /^[a-zA-Z0-9_-]{10,}$/.test(fileId)) {
-          return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+          return `https://drive.google.com/uc?export=download&confirm=t&id=${encodeURIComponent(fileId)}`;
         }
       }
       return parsed.toString();

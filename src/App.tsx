@@ -1825,46 +1825,50 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                {/* Hands-Free Live Voice Assistant & VEXA Settings Modal */}
-                {remoteConfig.featureHandsFreeVoice && (
-                  <HandsFreeVoiceAssistant
-                    deviceContext={deviceContextPayload}
-                    onExecuteDeviceActions={handleExecuteDeviceActions}
-                    onFilesMutated={() => void refreshWorkspaceFiles()}
-                    onInspectFile={(file) => {
-                      setSelectedFileId(file.file_id);
-                      setSection("devices");
-                    }}
-                    recentHistory={activeMessages}
-                    userEmailOrPhone={resolvedUserEmailOrPhone}
-                    userDisplayName={resolvedUserDisplayName}
-                    onSignOut={handleSignOut}
-                    onVoiceTurnCompleted={({
-                      userCommand,
-                      assistantReply,
-                      detectedLanguage,
+                {/* VEXA Settings Modal (Account Profile, APK Download Link & Permissions) */}
+                <HandsFreeVoiceAssistant
+                  deviceContext={deviceContextPayload}
+                  onExecuteDeviceActions={handleExecuteDeviceActions}
+                  onFilesMutated={() => void refreshWorkspaceFiles()}
+                  onInspectFile={(file) => {
+                    setSelectedFileId(file.file_id);
+                    setSection("devices");
+                  }}
+                  recentHistory={activeMessages}
+                  userEmailOrPhone={resolvedUserEmailOrPhone}
+                  userDisplayName={resolvedUserDisplayName}
+                  onSignOut={handleSignOut}
+                  apkOptions={{
+                    serverHostedApkUrl: remoteConfig.hostedApkUrl,
+                    remoteConfigApkUrl: remoteConfig.apkDownloadUrl,
+                    versionName: remoteConfig.latestApkVersionName,
+                    versionCode: remoteConfig.latestApkVersionCode,
+                  }}
+                  onVoiceTurnCompleted={({
+                    userCommand,
+                    assistantReply,
+                    detectedLanguage,
+                    toolTrace,
+                  }) => {
+                    const turnLang: JarvisLanguage = detectedLanguage ?? language;
+                    const nowIso = new Date().toISOString();
+                    handleAddMessage({
+                      id: `hf-u-${Date.now()}`,
+                      role: "user",
+                      text: userCommand,
+                      timestamp: nowIso,
+                      language: turnLang,
+                    });
+                    handleAddMessage({
+                      id: `hf-a-${Date.now() + 1}`,
+                      role: "assistant",
+                      text: assistantReply,
+                      timestamp: new Date(Date.now() + 5).toISOString(),
+                      language: turnLang,
                       toolTrace,
-                    }) => {
-                      const turnLang: JarvisLanguage = detectedLanguage ?? language;
-                      const nowIso = new Date().toISOString();
-                      handleAddMessage({
-                        id: `hf-u-${Date.now()}`,
-                        role: "user",
-                        text: userCommand,
-                        timestamp: nowIso,
-                        language: turnLang,
-                      });
-                      handleAddMessage({
-                        id: `hf-a-${Date.now() + 1}`,
-                        role: "assistant",
-                        text: assistantReply,
-                        timestamp: new Date(Date.now() + 5).toISOString(),
-                        language: turnLang,
-                        toolTrace,
-                      });
-                    }}
-                  />
-                )}
+                    });
+                  }}
+                />
 
                 {/* Mobile 1-Tap New Chat Button */}
                 {section === "command" && (

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Download, Loader2, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import {
   downloadRealHostedApk,
   resolveHostedApkTarget,
@@ -9,7 +9,6 @@ import {
   type VyoraRemoteConfigState,
 } from "../remoteConfig";
 import { useLanguage } from "../context/LanguageContext";
-import { usePWAInstall } from "../hooks/usePWAInstall";
 import { AndroidInstallModal } from "./AndroidInstallModal";
 import { VexaMonogramLogo } from "./AppSplashLoader";
 
@@ -26,11 +25,10 @@ export const DynamicUpdateModal: React.FC<DynamicUpdateModalProps> = ({
   onDismiss,
 }) => {
   const { t } = useLanguage();
-  const { isInstallable, isInstalling, install } = usePWAInstall();
-  const [fallbackModalOpen, setFallbackModalOpen] = useState(false);
+  const [apkModalOpen, setApkModalOpen] = useState(false);
 
-  if (!config.isUpdateAvailable && !fallbackModalOpen) return null;
-  if (dismissed && !config.isForceUpdateRequired && !fallbackModalOpen) return null;
+  if (!config.isUpdateAvailable && !apkModalOpen) return null;
+  if (dismissed && !config.isForceUpdateRequired && !apkModalOpen) return null;
 
   const apkOptions = {
     serverHostedApkUrl: config.hostedApkUrl,
@@ -39,7 +37,7 @@ export const DynamicUpdateModal: React.FC<DynamicUpdateModalProps> = ({
     versionCode: config.latestApkVersionCode,
   };
 
-  async function handleDownloadAndUpdate() {
+  function handleDownloadAndUpdate() {
     const target = resolveHostedApkTarget(apkOptions);
     if (target) {
       markApkVersionUpdatedLocally(config.latestApkVersionCode, config.buildHash);
@@ -48,36 +46,26 @@ export const DynamicUpdateModal: React.FC<DynamicUpdateModalProps> = ({
       return;
     }
 
-    // No real hosted .apk URL configured yet — never download a dummy/zip file.
-    // Try native one-tap PWA install first, or open the clean install options modal.
-    if (isInstallable) {
-      const accepted = await install();
-      if (accepted) {
-        markApkVersionUpdatedLocally(config.latestApkVersionCode, config.buildHash);
-        onDismiss();
-        return;
-      }
-    }
-
-    setFallbackModalOpen(true);
+    // No direct hosted .apk URL configured yet — open direct .apk setup & download modal
+    setApkModalOpen(true);
   }
 
-  if (fallbackModalOpen) {
+  if (apkModalOpen) {
     return (
       <AndroidInstallModal
-        open={fallbackModalOpen}
+        open={apkModalOpen}
         onClose={() => {
-          setFallbackModalOpen(false);
+          setApkModalOpen(false);
           onDismiss();
         }}
         apkOptions={apkOptions}
         heading={t(
-          `Install VEXA v${config.latestApkVersionName}`,
-          `VEXA v${config.latestApkVersionName} इंस्टॉल करें`
+          `Download VEXA v${config.latestApkVersionName} (.apk)`,
+          `VEXA v${config.latestApkVersionName} डाउनलोड करें (.apk)`
         )}
         subtitle={t(
-          "Install the standalone Web App instantly or add a hosted .apk link",
-          "तुरंत वेब ऐप इंस्टॉल करें या होस्टेड .apk लिंक जोड़ें"
+          "Direct Android .apk package download",
+          "सीधा एंड्रॉइड .apk पैकेज डाउनलोड"
         )}
       />
     );
@@ -123,15 +111,10 @@ export const DynamicUpdateModal: React.FC<DynamicUpdateModalProps> = ({
           <div className="flex flex-col gap-2.5">
             <button
               type="button"
-              disabled={isInstalling}
-              onClick={() => void handleDownloadAndUpdate()}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1DA1F2] hover:bg-[#1a91da] active:scale-[0.99] disabled:opacity-60 text-white text-sm font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
+              onClick={handleDownloadAndUpdate}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#1DA1F2] hover:bg-[#1a91da] active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
             >
-              {isInstalling ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-              ) : (
-                <Download className="w-4 h-4 shrink-0" />
-              )}
+              <Download className="w-4 h-4 shrink-0" />
               <span>{t("Download & Update", "डाउनलोड और अपडेट करें")}</span>
             </button>
 

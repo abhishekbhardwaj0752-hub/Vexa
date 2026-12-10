@@ -1,17 +1,35 @@
 import React, { useEffect, useState } from "react";
 import {
+  AlertCircle,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
+  Copy,
   Download,
   ExternalLink,
+  Link2,
   LogOut,
   Phone,
+  Share2,
   Shield,
   Sliders,
   Smartphone,
+  Trash2,
   User as UserIcon,
   X,
 } from "lucide-react";
+import {
+  clearCustomHostedApkUrl,
+  downloadRealHostedApk,
+  getShareableApkDownloadUrl,
+  loadCustomHostedApkUrl,
+  normalizeHostedApkUrl,
+  resolveHostedApkTarget,
+  saveCustomHostedApkUrl,
+  subscribeHostedApkConfigChange,
+  type ResolveApkOptions,
+} from "../apkConfig";
 import { useLanguage } from "../context/LanguageContext";
 import {
   type ConnectedAppsPermissionsState,
@@ -45,6 +63,7 @@ interface HandsFreeVoiceAssistantProps {
   userEmailOrPhone?: string | null;
   userDisplayName?: string | null;
   onSignOut?: () => Promise<void> | void;
+  apkOptions?: ResolveApkOptions;
 }
 
 const CONNECTED_APP_OPTIONS: Array<{
@@ -67,9 +86,18 @@ export function HandsFreeVoiceAssistant({
   userEmailOrPhone,
   userDisplayName,
   onSignOut,
+  apkOptions,
 }: HandsFreeVoiceAssistantProps) {
   const { t } = useLanguage();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [apkLinkInput, setApkLinkInput] = useState<string>(
+    () => loadCustomHostedApkUrl() || ""
+  );
+  const [showCustomApkEditor, setShowCustomApkEditor] = useState(false);
+  const [apkLinkError, setApkLinkError] = useState<string | null>(null);
+  const [apkLinkStatus, setApkLinkStatus] = useState<string | null>(null);
+  const [apkLinkCopied, setApkLinkCopied] = useState(false);
+  const [, setApkConfigTick] = useState(0);
   const [audioChimesEnabled, setAudioChimesEnabled] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
     try {
@@ -119,13 +147,131 @@ export function HandsFreeVoiceAssistant({
 
   useEffect(() => {
     function handleOpenSettingsEvent() {
+      setApkLinkInput(loadCustomHostedApkUrl() || "");
+      setApkLinkError(null);
+      setApkLinkStatus(null);
       setSettingsOpen(true);
     }
     window.addEventListener("vyora-open-jarvis-settings", handleOpenSettingsEvent);
+    const unsubApk = subscribeHostedApkConfigChange(() => {
+      setApkLinkInput(loadCustomHostedApkUrl() || "");
+      setApkConfigTick((n) => n + 1);
+    });
     return () => {
       window.removeEventListener("vyora-open-jarvis-settings", handleOpenSettingsEvent);
+      unsubApk();
     };
   }, []);
+
+  const activeApkTarget = resolveHostedApkTarget(apkOptions);
+  const shareableApk = getShareableApkDownloadUrl(apkOptions);
+  const hasSavedCustomApk = Boolean(loadCustomHostedApkUrl());
+
+  async function copyUrlWithFallback(url: string): Promise<boolean> {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        return true;
+      } catch {
+        // fallback below
+      }
+    }
+    if (typeof document === "undefined") return false;
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = url;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function handleSaveApkLinkSetting(e: React.FormEvent) {
+    e.preventDefault();
+    setApkLinkError(null);
+    setApkLinkStatus(null);
+
+    const trimmed = apkLinkInput.trim();
+    if (!trimmed) {
+      clearCustomHostedApkUrl();
+      setShowCustomApkEditor(false);
+      setApkLinkStatus(
+        t("Reset to default VEXA APK download link.", "डिफ़ॉल्ट VEXA APK डाउनलोड लिंक पर रीसेट हुआ।")
+      );
+      return;
+    }
+
+    const normalized = normalizeHostedApkUrl(trimmed);
+    if (!normalized) {
+      setApkLinkError(
+        t(
+          "Enter a valid public HTTPS direct .apk URL (GitHub Releases or Google Drive link).",
+          "एक मान्य सार्वजनिक HTTPS डायरेक्ट .apk लिंक दर्ज करें (GitHub Releases या Google Drive लिंक)।"
+        )
+      );
+      return;
+    }
+
+    const saved = saveCustomHostedApkUrl(normalized);
+    if (!saved) {
+      setApkLinkError(
+        t("Could not save APK download link.", "APK डाउनलोड लिंक सहेजा नहीं जा सका।")
+      );
+      return;
+    }
+
+    setApkLinkInput(saved);
+    setShowCustomApkEditor(false);
+    setApkLinkStatus(
+      t(
+        "Direct APK link saved! Ready to copy and share.",
+        "डायरेक्ट APK लिंक सहेजा गया! कॉपी और साझा करने के लिए तैयार।"
+      )
+    );
+  }
+
+  async function handleCopyShareableApkLink() {
+    setApkLinkError(null);
+    const copied = await copyUrlWithFallback(shareableApk.url);
+    if (copied) {
+      setApkLinkCopied(true);
+      setApkLinkStatus(
+        t("Link Copied! Share with anyone", "लिंक कॉपी हुआ! किसी के साथ भी साझा करें")
+      );
+      window.setTimeout(() => setApkLinkCopied(false), 2600);
+    } else {
+      setApkLinkError(
+        t("Select and copy the URL shown above.", "ऊपर दिखाया गया लिंक चुनें और कॉपी करें।")
+      );
+    }
+  }
+
+  async function handleNativeShareApkLink() {
+    setApkLinkError(null);
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: t("Download VEXA Android APK", "VEXA एंड्रॉइड एपीके डाउनलोड करें"),
+          text: t(
+            "Install VEXA on Android using this link:",
+            "इस लिंक से अपने एंड्रॉइड फ़ोन पर VEXA इंस्टॉल करें:"
+          ),
+          url: shareableApk.url,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
+    await handleCopyShareableApkLink();
+  }
 
   function updatePermissionKey<K extends keyof ConnectedAppsPermissionsState>(
     key: K,
@@ -233,32 +379,185 @@ export function HandsFreeVoiceAssistant({
                 </div>
               )}
 
-              {/* Install & Android APK Center Section */}
+              {/* Share & Copy Android APK Download Link */}
               <div className="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-2 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 shrink-0">
-                      <Download className="w-4 h-4" />
+                    <div className="p-2 rounded-lg bg-[#1DA1F2]/15 text-[#1DA1F2] border border-[#1DA1F2]/30 shrink-0">
+                      <Link2 className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
                       <h3 className="font-semibold text-white truncate">
-                        {t("Install App & Android APK", "ऐप और एंड्रॉइड एपीके इंस्टॉल करें")}
+                        {t("Share APK Download Link", "APK डाउनलोड लिंक साझा करें")}
                       </h3>
-                      <p className="text-[11px] text-slate-400 truncate">
-                        {t("Download latest APK or install as PWA app", "नवीनतम एपीके डाउनलोड करें या पीडब्ल्यूए ऐप इंस्टॉल करें")}
+                      <p className="text-[11px] text-slate-400">
+                        {shareableApk.isDirectApk
+                          ? t(
+                              "Direct .apk download URL ready to send to anyone.",
+                              "किसी को भी भेजने के लिए सीधा .apk डाउनलोड लिंक तैयार है।"
+                            )
+                          : t(
+                              "Copy this link and send it to anyone to install VEXA on Android.",
+                              "एंड्रॉइड पर VEXA इंस्टॉल करने के लिए यह लिंक कॉपी करके किसी को भी भेजें।"
+                            )}
                       </p>
                     </div>
                   </div>
                   <a
-                    href="/download"
+                    href={shareableApk.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition-colors inline-flex items-center gap-1.5 shrink-0"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-[11px] transition-colors inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
                   >
-                    <span>{t("Install / APK", "इंस्टॉल / एपीके")}</span>
+                    <span>{t("Open", "खोलें")}</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
+
+                {/* Ready-to-Copy URL Display */}
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={shareableApk.url}
+                    aria-label={t("APK Download URL", "APK डाउनलोड URL")}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-mono text-slate-100 select-all focus:border-[#1DA1F2] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyShareableApkLink()}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1DA1F2] hover:bg-[#1a91da] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    {apkLinkCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                        <span>{t("Copied!", "कॉपी हुआ!")}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 shrink-0" />
+                        <span>{t("Copy Link", "लिंक कॉपी करें")}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Quick Share & Direct Download Row */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleNativeShareApkLink()}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Share2 className="w-3.5 h-3.5 text-[#1DA1F2] shrink-0" />
+                    <span>{t("Send / Share Link", "लिंक भेजें / साझा करें")}</span>
+                  </button>
+
+                  {activeApkTarget && (
+                    <button
+                      type="button"
+                      onClick={() => downloadRealHostedApk(activeApkTarget)}
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>{t("Download .apk", ".apk डाउनलोड")}</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCustomApkEditor((v) => !v);
+                      setApkLinkError(null);
+                    }}
+                    className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>
+                      {hasSavedCustomApk
+                        ? t("Edit Custom .apk URL", "कस्टम .apk लिंक बदलें")
+                        : t("Use Custom .apk URL", "कस्टम .apk लिंक सेट करें")}
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform ${
+                        showCustomApkEditor ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {apkLinkError && (
+                  <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-rose-500/12 border border-rose-500/30 text-[11px] text-rose-300">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{apkLinkError}</span>
+                  </div>
+                )}
+
+                {apkLinkStatus && !apkLinkError && (
+                  <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-[11px] text-emerald-300">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{apkLinkStatus}</span>
+                  </div>
+                )}
+
+                {/* Optional Collapsible Custom Hosted .apk URL Form */}
+                {showCustomApkEditor && (
+                  <form
+                    onSubmit={handleSaveApkLinkSetting}
+                    className="pt-2.5 border-t border-slate-800 space-y-2"
+                  >
+                    <label
+                      htmlFor="vexa-settings-apk-url"
+                      className="block text-[11px] font-medium text-slate-400"
+                    >
+                      {t(
+                        "Paste your GitHub Releases or Google Drive direct .apk link:",
+                        "अपना GitHub Releases या Google Drive डायरेक्ट .apk लिंक पेस्ट करें:"
+                      )}
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="vexa-settings-apk-url"
+                        type="url"
+                        inputMode="url"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        value={apkLinkInput}
+                        onChange={(e) => {
+                          setApkLinkInput(e.target.value);
+                          if (apkLinkError) setApkLinkError(null);
+                        }}
+                        placeholder="https://github.com/org/repo/releases/latest/download/vexa.apk"
+                        className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 focus:border-[#1DA1F2] focus:outline-none text-xs font-mono text-white placeholder-slate-500"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3 py-2 rounded-xl bg-[#1DA1F2] hover:bg-[#1a91da] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        {t("Save", "सहेजें")}
+                      </button>
+                      {hasSavedCustomApk && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            clearCustomHostedApkUrl();
+                            setApkLinkInput("");
+                            setShowCustomApkEditor(false);
+                            setApkLinkError(null);
+                            setApkLinkStatus(
+                              t("Reset to default download link.", "डिफ़ॉल्ट डाउनलोड लिंक पर रीसेट हुआ।")
+                            );
+                          }}
+                          aria-label={t("Remove custom APK link", "कस्टम APK लिंक हटाएँ")}
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                )}
               </div>
 
               {/* Theme Customizer / Accent Palette */}
