@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="vexaObsidianBg" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#0D1326" />
+      <stop offset="55%" stop-color="#070911" />
+      <stop offset="100%" stop-color="#050508" />
+    </radialGradient>
+    <radialGradient id="vexaAmbientGlow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#6366F1" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#050508" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="vexaMainStroke" x1="116" y1="104" x2="396" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="52%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="vexaRightFacet" x1="388" y1="108" x2="256" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD" />
+      <stop offset="50%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#312E81" />
+    </linearGradient>
+    <linearGradient id="vexaInnerCore" x1="204" y1="108" x2="308" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.2" />
+    </linearGradient>
+    <linearGradient id="vexaBorderGrad" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.40" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep Obsidian Canvas (#050508) -->
+  <rect width="512" height="512" rx="112" fill="url(#vexaObsidianBg)" />
+  <rect
+    x="18"
+    y="18"
+    width="476"
+    height="476"
+    rx="96"
+    stroke="url(#vexaBorderGrad)"
+    stroke-width="3"
+  />
+
+  <!-- Ambient Cyan/Indigo Glow -->
+  <circle cx="256" cy="216" r="196" fill="url(#vexaAmbientGlow)" />
+
+  <!-- Outer Geometric VEXA Monogram Crest -->
+  <path
+    d="M124 112L256 356L388 112H316L256 232L196 112H124Z"
+    fill="url(#vexaMainStroke)"
+  />
+  <!-- Sculpted Right Facet -->
+  <path
+    d="M256 232L316 112H388L256 356V232Z"
+    fill="url(#vexaRightFacet)"
+    opacity="0.82"
+  />
+  <!-- Inner Geometric Diamond Core -->
+  <path
+    d="M210 112L256 202L302 112H210Z"
+    fill="url(#vexaInnerCore)"
+  />
+
+  <!-- Crisp Geometric VEXA Wordmark -->
+  <g fill="#F8FAFC">
+    <!-- V -->
+    <path d="M138 398H149L164 436L179 398H190L169 448H159L138 398Z" />
+    <!-- E -->
+    <path d="M210 398H246V407H220V418H242V427H220V439H247V448H210V398Z" />
+    <!-- X -->
+    <path d="M266 398H278L291 416L304 398H316L297 423L317 448H305L291 429L277 448H265L285 423L266 398Z" />
+    <!-- A -->
+    <path d="M349 398H359L380 448H369L364 436H344L339 448H328L349 398ZM347 427H361L354 410L347 427Z" />
+  </g>
+</svg>

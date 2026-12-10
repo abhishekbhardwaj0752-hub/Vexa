@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050508" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Vexa" />
+    <link rel="manifest" href="/manifest.json?v=2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png?v=2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png?v=2" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg?v=2" />
+    <title>Vexa - AI</title>
+    <meta
+      name="description"
+      content="Speak or type in pure English or pure Hindi with Vexa for direct research, study assistance, photo editing, image creation, and Android APK installation across all devices."
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vexa" />
+    <meta property="og:title" content="Vexa - AI" />
+    <meta
+      property="og:description"
+      content="Speak or type in pure English or pure Hindi with Vexa for direct research, study assistance, photo editing, image creation, and Android APK installation across all devices."
+    />
+    <meta property="og:url" id="vyora-og-url" content="" />
+    <meta property="og:image" id="vyora-og-image" content="/pwa-512x512.png?v=2" />
+    <meta
+      property="og:image:alt"
+      content="Vexa — Bilingual AI Assistant for Voice, Study, Research, Image Studio, and Android"
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vexa - AI" />
+    <meta
+      name="twitter:description"
+      content="Speak or type in pure English or pure Hindi with Vexa for direct research, study assistance, photo editing, image creation, and Android APK installation across all devices."
+    />
+    <meta name="twitter:image" id="vyora-twitter-image" content="/pwa-512x512.png?v=2" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Vexa",
+        "alternateName": "VEXA AI",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "All",
+        "inLanguage": ["en", "hi"],
+        "description": "Bilingual AI assistant for voice conversation, study explanations, direct research, photo editing, image creation, and Android APK installation in pure English or pure Hindi.",
+        "featureList": [
+          "Voice & Text AI Assistant",
+          "Direct Research Mode",
+          "Photo Editing & Image Creation Studio",
+          "Strict Pure English and Pure Hindi Modes",
+          "Android Chrome Install & APK Packaging"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        if (window.location.protocol === "file:") return;
+        var origin = window.location.origin;
+        var pageUrl = origin + window.location.pathname;
+        var ogImgUrl = origin + "/pwa-512x512.png?v=2";
+        var canon = document.createElement("link");
+        canon.setAttribute("rel", "canonical");
+        canon.setAttribute("href", pageUrl);
+        document.head.appendChild(canon);
+        var ogUrl = document.getElementById("vyora-og-url");
+        if (ogUrl) ogUrl.setAttribute("content", pageUrl);
+        var ogImg = document.getElementById("vyora-og-image");
+        if (ogImg) ogImg.setAttribute("content", ogImgUrl);
+        var twImg = document.getElementById("vyora-twitter-image");
+        if (twImg) twImg.setAttribute("content", ogImgUrl);
+      })();
+
+      window.__jarvisDeferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__jarvisDeferredPrompt = e;
+        window.dispatchEvent(new CustomEvent("jarvis-install-ready"));
+      });
+    </script>
+  </head>
+  <body class="bg-[#050508] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+    <div id="root">
+      <div
+        style="
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background: #050508;
+          color: #f8fafc;
+          font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+          gap: 16px;
+        "
+      >
+        <div
+          style="
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            background: #090b12;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 36px rgba(56, 189, 248, 0.18);
+          "
+        >
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="vexaRootGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="52%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#6366f1" />
+              </linearGradient>
+              <linearGradient id="vexaRootRight" x1="52" y1="12" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#bae6fd" />
+                <stop offset="50%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#312e81" />
+              </linearGradient>
+            </defs>
+            <path d="M12 14L32 52L52 14H41.5L32 33.5L22.5 14H12Z" fill="url(#vexaRootGrad)" />
+            <path d="M32 33.5L41.5 14H52L32 52V33.5Z" fill="url(#vexaRootRight)" opacity="0.82" />
+            <path d="M25 14L32 27.5L39 14H25Z" fill="#38bdf8" fill-opacity="0.4" />
+          </svg>
+        </div>
+        <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.28em; color: rgba(255,255,255,0.95);">
+          VEXA
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

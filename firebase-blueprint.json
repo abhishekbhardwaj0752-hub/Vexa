@@ -1,0 +1,781 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private owner profile document for a signed-in Jarvis user (Gmail or Phone Number).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name from Google, Email, or Phone Auth."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Verified owner email address, or empty string for phone-only users."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^$|^\\+[1-9][0-9]{6,15}$",
+          "description": "Verified E.164 phone number, or empty string for email-only users."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "phoneNumber", "createdAt", "updatedAt"]
+    },
+    "ConnectedDevice": {
+      "title": "ConnectedDevice",
+      "description": "Registered user device session for cross-device file transfers, task syncing, and automation.",
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique persistent identifier for the connected device."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the device owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Human-friendly device name."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["desktop", "laptop", "mobile", "tablet", "web"],
+          "description": "Form factor / platform category."
+        },
+        "browser": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Browser runtime description."
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Operating system description."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["online", "idle", "offline"],
+          "description": "Current connection presence status."
+        },
+        "autoSync": {
+          "type": "boolean",
+          "description": "Whether new workspace files automatically sync across devices."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the device was last active."
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the device was first registered."
+        }
+      },
+      "required": [
+        "deviceId",
+        "ownerId",
+        "name",
+        "platform",
+        "browser",
+        "os",
+        "status",
+        "autoSync",
+        "lastSeenAt",
+        "registeredAt"
+      ]
+    },
+    "SyncedFile": {
+      "title": "SyncedFile",
+      "description": "Indexed file metadata and text payload synced across devices for a Jarvis user.",
+      "type": "object",
+      "properties": {
+        "fileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique Jarvis file identifier (e.g., JRV-1001)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the file owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Base filename."
+        },
+        "relativePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Workspace-relative POSIX file path."
+        },
+        "extension": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Lowercase file extension without leading dot."
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Detected MIME type."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Exact byte size of the file."
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Hex-encoded SHA-256 checksum."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list of up to 20 normalized file tags."
+        },
+        "textContent": {
+          "type": "string",
+          "maxLength": 120000,
+          "description": "Full text content synced for cross-device pulling."
+        },
+        "sourceDeviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "ID of the device that last synced this file."
+        },
+        "sourceDeviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the device that last synced this file."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when synced record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when synced record was last updated."
+        }
+      },
+      "required": [
+        "fileId",
+        "ownerId",
+        "name",
+        "relativePath",
+        "extension",
+        "mimeType",
+        "sizeBytes",
+        "sha256",
+        "tags",
+        "textContent",
+        "sourceDeviceId",
+        "sourceDeviceName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FileComment": {
+      "title": "FileComment",
+      "description": "Timestamped custom comment attached to an indexed file.",
+      "type": "object",
+      "properties": {
+        "commentId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique comment identifier."
+        },
+        "fileId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent Jarvis file identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Display author label (e.g., User or Jarvis)."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Comment body text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was created."
+        }
+      },
+      "required": ["commentId", "fileId", "ownerId", "author", "text", "createdAt"]
+    },
+    "FileTransfer": {
+      "title": "FileTransfer",
+      "description": "Cross-device file transfer packet queued or delivered between a user's connected devices.",
+      "type": "object",
+      "properties": {
+        "transferId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique transfer identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "fileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Jarvis file ID (e.g., JRV-1001)."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Base filename of the transferred file."
+        },
+        "relativePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Relative path in workspace."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Byte size of the transferred file."
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 integrity hash."
+        },
+        "textContent": {
+          "type": "string",
+          "maxLength": 120000,
+          "description": "UTF-8 text content payload for immediate delivery."
+        },
+        "sourceDeviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Originating device identifier."
+        },
+        "sourceDeviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Originating device display name."
+        },
+        "targetDeviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Destination device identifier or 'all'."
+        },
+        "targetDeviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Destination device display name."
+        },
+        "action": {
+          "type": "string",
+          "enum": ["send-copy", "open-on-device", "mirror-sync"],
+          "description": "Type of cross-device file operation."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "completed", "failed"],
+          "description": "Current transfer lifecycle state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when transfer was queued."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when transfer status was last updated."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp when transfer completed."
+        }
+      },
+      "required": [
+        "transferId",
+        "ownerId",
+        "fileId",
+        "fileName",
+        "relativePath",
+        "sizeBytes",
+        "sha256",
+        "textContent",
+        "sourceDeviceId",
+        "sourceDeviceName",
+        "targetDeviceId",
+        "targetDeviceName",
+        "action",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AutomationRule": {
+      "title": "AutomationRule",
+      "description": "Cross-device file organization and task automation workflow rule.",
+      "type": "object",
+      "properties": {
+        "automationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique automation rule identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the automation rule."
+        },
+        "triggerType": {
+          "type": "string",
+          "enum": ["on-file-created", "on-tag-added", "manual-command", "scheduled-sync"],
+          "description": "Event trigger that invokes the rule."
+        },
+        "triggerFilter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "File extension, tag, substring filter, or '*'."
+        },
+        "actionType": {
+          "type": "string",
+          "enum": ["organize-by-type", "transfer-to-device", "add-tags", "mirror-all-devices"],
+          "description": "Automated action executed on matching files."
+        },
+        "actionTarget": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Target directory, tag list, or target device for the action."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the automation rule is currently enabled."
+        },
+        "runCount": {
+          "type": "integer",
+          "description": "Total number of times the automation has executed."
+        },
+        "lastRunAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp of the most recent execution."
+        },
+        "lastRunSummary": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional summary of the most recent execution outcome."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rule was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rule was last updated."
+        }
+      },
+      "required": [
+        "automationId",
+        "ownerId",
+        "name",
+        "triggerType",
+        "triggerFilter",
+        "actionType",
+        "actionTarget",
+        "enabled",
+        "runCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyTaskRecord": {
+      "title": "DailyTaskRecord",
+      "description": "Personal daily task synced across devices and optionally linked to a file ID.",
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique task identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Task description."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "Task priority tier."
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional YYYY-MM-DD due date string or empty string."
+        },
+        "linkedFileId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Linked Jarvis file ID or empty string."
+        },
+        "targetDeviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Target device ID or 'all'."
+        },
+        "targetDeviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Target device display name."
+        },
+        "sourceDeviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Source device display name."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when task was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when task was last updated."
+        }
+      },
+      "required": [
+        "taskId",
+        "ownerId",
+        "title",
+        "priority",
+        "dueDate",
+        "linkedFileId",
+        "targetDeviceId",
+        "targetDeviceName",
+        "sourceDeviceName",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatHistoryMessage": {
+      "title": "ChatHistoryMessage",
+      "description": "Rolling 24-hour chat history entry for a verified VYORA user.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique chat message identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the message owner."
+        },
+        "chatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Multi-chat thread identifier grouping messages into ChatGPT-style conversations."
+        },
+        "chatTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Short display title of the chat thread."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "description": "Chat turn author role."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000,
+          "description": "Message text content."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi"],
+          "description": "Strict single-language code for the message."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["auto", "web"],
+          "description": "Search mode used for the message."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Originating device label (e.g., Honor Phone, Android Phone, Web)."
+        },
+        "safetyBlocked": {
+          "type": "boolean",
+          "description": "Whether the message was generated by the safety barrier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the chat message was recorded."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Strict 24-hour expiration timestamp after creation."
+        }
+      },
+      "required": [
+        "messageId",
+        "ownerId",
+        "chatId",
+        "chatTitle",
+        "role",
+        "text",
+        "language",
+        "mode",
+        "deviceLabel",
+        "safetyBlocked",
+        "createdAt",
+        "expiresAt"
+      ]
+    },
+    "QuizHistoryRecord": {
+      "title": "QuizHistoryRecord",
+      "description": "Completed revision quiz record (NCERT chapter quiz or Snap & Quiz test) for tracking student progress.",
+      "type": "object",
+      "properties": {
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique completed quiz record identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the student."
+        },
+        "quizType": {
+          "type": "string",
+          "enum": ["ncert", "snap"],
+          "description": "Whether this quiz came from NCERT chapter selection or Snap & Quiz photo/PDF."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Subject name."
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Chapter name or detected Snap & Quiz topic."
+        },
+        "classLevel": {
+          "type": "integer",
+          "description": "NCERT class 1-10 or 0 for Snap & Quiz."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Number of correct answers."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the quiz."
+        },
+        "percentage": {
+          "type": "integer",
+          "description": "Rounded percentage score 0-100."
+        },
+        "timeTakenSeconds": {
+          "type": "integer",
+          "description": "Elapsed seconds taken to complete the quiz."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi"],
+          "description": "Quiz language code."
+        },
+        "missedQuestionsJson": {
+          "type": "string",
+          "maxLength": 24000,
+          "description": "Optional serialized JSON array of missed questions, student answers, correct answers, and explanations."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when quiz was completed."
+        }
+      },
+      "required": [
+        "quizId",
+        "ownerId",
+        "quizType",
+        "subject",
+        "topic",
+        "classLevel",
+        "score",
+        "totalQuestions",
+        "percentage",
+        "timeTakenSeconds",
+        "language",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner profile document; strictly accessible only by the authenticated verified owner."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/ConnectedDevice" },
+      "description": "Per-user connected device registry for cross-device syncing and file transfer routing."
+    },
+    "/users/{userId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/SyncedFile" },
+      "description": "Per-user synced file metadata and text records keyed by file ID."
+    },
+    "/users/{userId}/files/{fileId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/FileComment" },
+      "description": "Per-file comment subcollection gated on parent SyncedFile existence and owner verification."
+    },
+    "/users/{userId}/transfers/{transferId}": {
+      "schema": { "$ref": "#/entities/FileTransfer" },
+      "description": "Per-user cross-device file transfer queue and history."
+    },
+    "/users/{userId}/automations/{automationId}": {
+      "schema": { "$ref": "#/entities/AutomationRule" },
+      "description": "Per-user cross-device file organization and task automation workflow rules."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/DailyTaskRecord" },
+      "description": "Per-user daily tasks linked to file IDs and synced across devices."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatHistoryMessage" },
+      "description": "Per-user rolling 24-hour chat history messages automatically purged after 24 hours."
+    },
+    "/users/{userId}/quizHistory/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizHistoryRecord" },
+      "description": "Per-user completed revision quizzes (NCERT and Snap & Quiz) for tracking progress."
+    }
+  }
+}

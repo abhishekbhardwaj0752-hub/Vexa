@@ -1,0 +1,43 @@
+{
+  "id": "/",
+  "name": "Vexa",
+  "short_name": "VEXA",
+  "description": "Vexa — Standalone Bilingual AI Assistant for Voice, Study, Research, NCERT Revision Quizzes & Cross-Device Sync.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "theme_color": "#050508",
+  "background_color": "#050508",
+  "prefer_related_applications": false,
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg?v=2",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

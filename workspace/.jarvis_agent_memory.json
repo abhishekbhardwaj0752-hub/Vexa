@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08T11:06:21.176Z",
+  "memories": [
+    {
+      "id": "MEM-DEFAULT-STYLE",
+      "key": "Response format",
+      "value": "Concise, structured action steps with clear priorities.",
+      "category": "preference",
+      "createdAt": "2026-12-08T11:06:20.980Z",
+      "updatedAt": "2026-12-08T11:06:20.980Z"
+    },
+    {
+      "id": "MEM-DEFAULT-ROUTINE",
+      "key": "Workday startup",
+      "value": "Open daily task list, clear temporary caches, and surface primary work apps.",
+      "category": "routine",
+      "createdAt": "2026-12-08T11:06:20.980Z",
+      "updatedAt": "2026-12-08T11:06:20.980Z"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "appName": "VEXA",
+  "version": "2.5.0",
+  "bundleMode": "file:///android_asset/index.html",
+  "updatedAt": "2026-12-09T00:00:00Z",
+  "quickFormulas": [
+    {
+      "id": "phy-newton-2",
+      "subject": "Physics",
+      "topic": "Laws of Motion",
+      "keywords": ["force", "newton", "acceleration", "f=ma", "बल", "त्वरण", "न्यूटन"],
+      "titleEn": "Newton's Second Law of Motion",
+      "titleHi": "न्यूटन का गति का दूसरा नियम",
+      "formula": "F = m · a",
+      "summaryEn": "Net external force equals mass multiplied by acceleration (SI Unit: Newton, N = kg·m/s²).",
+      "summaryHi": "किसी वस्तु पर लगने वाला कुल बल उसके द्रव्यमान और त्वरण के गुणनफल के बराबर होता है (SI मात्रक: न्यूटन, N)।"
+    },
+    {
+      "id": "phy-kinematics",
+      "subject": "Physics",
+      "topic": "Kinematics",
+      "keywords": ["motion", "equations of motion", "velocity", "displacement", "गति के समीकरण", "वेग"],
+      "titleEn": "Three Equations of Uniformly Accelerated Motion",
+      "titleHi": "समान त्वरण गति के तीन समीकरण",
+      "formula": "v = u + at\ns = ut + (1/2)at²\nv² - u² = 2as",
+      "summaryEn": "Where u = initial velocity, v = final velocity, a = acceleration, t = time, s = displacement.",
+      "summaryHi": "जहाँ u = प्रारंभिक वेग, v = अंतिम वेग, a = त्वरण, t = समय, s = विस्थापन।"
+    },
+    {
+      "id": "phy-ohm",
+      "subject": "Physics",
+      "topic": "Electricity",
+      "keywords": ["ohm", "voltage", "current", "resistance", "power", "ओम का नियम", "विद्युत", "प्रतिरोध"],
+      "titleEn": "Ohm's Law & Electrical Power",
+      "titleHi": "ओम का नियम और विद्युत शक्ति",
+      "formula": "V = I · R\nP = V · I = I²R = V² / R",
+      "summaryEn": "Potential difference V across a conductor is directly proportional to current I at constant temperature (R in Ohms Ω, Power P in Watts W).",
+      "summaryHi": "नियत ताप पर किसी चालक के सिरों के बीच विभवांतर (V) उसमें प्रवाहित धारा (I) के समानुपाती होता है।"
+    },
+    {
+      "id": "phy-lens-mirror",
+      "subject": "Physics",
+      "topic": "Optics",
+      "keywords": ["mirror formula", "lens formula", "magnification", "optics", "दर्पण सूत्र", "लेंस सूत्र"],
+      "titleEn": "Mirror & Lens Formulas",
+      "titleHi": "दर्पण और लेंस सूत्र",
+      "formula": "Mirror: 1/f = 1/v + 1/u\nLens: 1/f = 1/v - 1/u\nMagnification: m = h'/h",
+      "summaryEn": "Focal length f, image distance v, and object distance u measured from pole/optical center with Cartesian sign convention.",
+      "summaryHi": "फोकस दूरी f, प्रतिबिंब दूरी v और वस्तु दूरी u चिन्ह परिपाटी के अनुसार मापी जाती हैं।"
+    },
+    {
+      "id": "chem-mole",
+      "subject": "Chemistry",
+      "topic": "Mole Concept & Thermodynamics",
+      "keywords": ["mole", "avogadro", "molarity", "gibbs", "ideal gas", "मोल", "आदर्श गैस"],
+      "titleEn": "Mole Concept & Ideal Gas Law",
+      "titleHi": "मोल संकल्पना और आदर्श गैस समीकरण",
+      "formula": "n = m / M = N / N_A\nP · V = n · R · T\nΔG = ΔH - TΔS",
+      "summaryEn": "Avogadro constant N_A = 6.022 × 10²³ mol⁻¹; Universal gas constant R = 8.314 J/(mol·K).",
+      "summaryHi": "आवोगाद्रो संख्या N_A = 6.022 × 10²³ mol⁻¹; सार्वत्रिक गैस नियतांक R = 8.314 J/(mol·K)।"
+    },
+    {
+      "id": "math-quadratic-trig",
+      "subject": "Mathematics",
+      "topic": "Algebra & Trigonometry",
+      "keywords": ["quadratic", "trigonometry", "pythagoras", "roots", "द्विघात समीकरण", "त्रिकोणमिति"],
+      "titleEn": "Quadratic Formula & Trigonometric Identities",
+      "titleHi": "द्विघात सूत्र और त्रिकोणमितीय सर्वसमिकाएँ",
+      "formula": "x = (-b ± √(b² - 4ac)) / (2a)\nsin²θ + cos²θ = 1\n1 + tan²θ = sec²θ",
+      "summaryEn": "For ax² + bx + c = 0 (a ≠ 0), discriminant D = b² - 4ac determines real or complex roots.",
+      "summaryHi": "ax² + bx + c = 0 (a ≠ 0) के लिए विविक्तकर D = b² - 4ac मूलों की प्रकृति निर्धारित करता है।"
+    },
+    {
+      "id": "bio-photosynthesis-respiration",
+      "subject": "Biology",
+      "topic": "Life Processes",
+      "keywords": ["photosynthesis", "respiration", "atp", "cell", "प्रकाश संश्लेषण", "श्वसन"],
+      "titleEn": "Photosynthesis & Cellular Respiration",
+      "titleHi": "प्रकाश संश्लेषण और कोशिकीय श्वसन",
+      "formula": "6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O (Chlorophyll & Sunlight)",
+      "summaryEn": "Chloroplasts convert solar energy into chemical glucose energy; mitochondria oxidize glucose to release 36-38 ATP.",
+      "summaryHi": "क्लोरोप्लास्ट सूर्य के प्रकाश में ग्लूकोज का निर्माण करते हैं और माइटोकॉन्ड्रिया श्वसन द्वारा ATP ऊर्जा उत्पन्न करते हैं।"
+    }
+  ],
+  "defaultSavedNotes": [
+    {
+      "id": "offline-note-1",
+      "title": "Class 10 Physics Quick Revision Sheet",
+      "subject": "Physics",
+      "updatedAt": "2026-12-09T00:00:00Z",
+      "content": "# Physics Key Formulas\n- **Ohm's Law:** $V = I \\cdot R$\n- **Series Resistance:** $R_s = R_1 + R_2 + R_3$\n- **Parallel Resistance:** $1/R_p = 1/R_1 + 1/R_2 + 1/R_3$\n- **Lens Power:** $P = 1 / f(\\text{in meters})$ (Unit: Dioptre, D)"
+    },
+    {
+      "id": "offline-note-2",
+      "title": "Class 10 Mathematics Coordinate & Mensuration",
+      "subject": "Mathematics",
+      "updatedAt": "2026-12-09T00:00:00Z",
+      "content": "# Coordinate Geometry & Mensuration\n- **Distance Formula:** $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$\n- **Section Formula:** $P(x,y) = \\left(\\frac{m_1 x_2 + m_2 x_1}{m_1 + m_2}, \\frac{m_1 y_2 + m_2 y_1}{m_1 + m_2}\\right)$\n- **Sphere Volume:** $V = \\frac{4}{3}\\pi r^3$"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+[
+  {
+    "id": "WF-WORK-ENV",
+    "name": "Prepare Work Environment",
+    "nameHi": "कार्य वातावरण तैयार करें",
+    "description": "Opens your daily task list, clears temporary browser and app caches, and prepares one-tap launchers for primary work applications.",
+    "descriptionHi": "आपकी दैनिक कार्य सूची खोलता है, अस्थायी कैश साफ़ करता है और प्रमुख कार्य ऐप्स के लिए त्वरित लॉन्चर तैयार करता है।",
+    "triggers": [
+      "prepare work environment",
+      "start work mode",
+      "कार्य वातावरण तैयार करो",
+      "काम का माहौल तैयार करो"
+    ],
+    "enabled": true,
+    "steps": [
+      {
+        "id": "step-open-tasks",
+        "type": "open_section",
+        "label": "Open Daily Task List",
+        "labelHi": "दैनिक कार्य सूची खोलें",
+        "section": "tasks"
+      },
+      {
+        "id": "step-clear-cache",
+        "type": "clear_cache",
+        "label": "Clear Temporary App & Browser Cache",
+        "labelHi": "अस्थायी ऐप और ब्राउज़र कैश साफ़ करें"
+      },
+      {
+        "id": "step-launch-apps",
+        "type": "launch_app",
+        "label": "Launch Primary Work Applications",
+        "labelHi": "प्रमुख कार्य एप्लिकेशन खोलें",
+        "apps": [
+          {
+            "name": "Gmail",
+            "url": "https://mail.google.com/"
+          },
+          {
+            "name": "Google Calendar",
+            "url": "https://calendar.google.com/"
+          },
+          {
+            "name": "Google Docs",
+            "url": "https://docs.google.com/"
+          },
+          {
+            "name": "GitHub",
+            "url": "https://github.com/"
+          }
+        ]
+      }
+    ],
+    "createdAt": "2026-12-08T11:06:20.774Z",
+    "updatedAt": "2026-12-08T11:06:20.774Z",
+    "lastRunAt": null,
+    "runCount": 0
+  },
+  {
+    "id": "WF-MORNING-BRIEF",
+    "name": "Morning Briefing & Plan",
+    "nameHi": "सुबह का ब्रीफ़िंग और योजना",
+    "description": "Refreshes workspace files, clears stale session caches, and queues a live news and priority review.",
+    "descriptionHi": "कार्यक्षेत्र फ़ाइलों को ताज़ा करता है, पुराना कैश साफ़ करता है और ताज़ा खबरों तथा प्राथमिकताओं की समीक्षा तैयार करता है।",
+    "triggers": [
+      "morning briefing",
+      "start my day",
+      "सुबह का ब्रीफ़िंग",
+      "दिन की शुरुआत करो"
+    ],
+    "enabled": true,
+    "steps": [
+      {
+        "id": "step-mb-cache",
+        "type": "clear_cache",
+        "label": "Clear Stale Local Cache",
+        "labelHi": "पुराना स्थानीय कैश साफ़ करें"
+      },
+      {
+        "id": "step-mb-scan",
+        "type": "rescan_workspace",
+        "label": "Sync Workspace Index",
+        "labelHi": "कार्यक्षेत्र इंडेक्स सिंक करें"
+      },
+      {
+        "id": "step-mb-open",
+        "type": "open_section",
+        "label": "Review Open Tasks",
+        "labelHi": "लंबित कार्य देखें",
+        "section": "tasks"
+      },
+      {
+        "id": "step-mb-apps",
+        "type": "launch_app",
+        "label": "Open Calendar & News",
+        "labelHi": "कैलेंडर और समाचार खोलें",
+        "apps": [
+          {
+            "name": "Google Calendar",
+            "url": "https://calendar.google.com/"
+          },
+          {
+            "name": "Google News",
+            "url": "https://news.google.com/"
+          }
+        ]
+      }
+    ],
+    "createdAt": "2026-12-08T11:06:20.774Z",
+    "updatedAt": "2026-12-08T11:06:20.774Z",
+    "lastRunAt": null,
+    "runCount": 0
+  },
+  {
+    "id": "WF-EOD-WRAP",
+    "name": "End of Day Wrap-Up",
+    "nameHi": "दिन के अंत का समापन",
+    "description": "Rescans files for new notes, creates a tomorrow-prep reminder task, and opens Cloud Sync for backup.",
+    "descriptionHi": "नए नोट्स के लिए फ़ाइलें स्कैन करता है, कल की तैयारी का कार्य जोड़ता है और बैकअप के लिए क्लाउड सिंक खोलता है।",
+    "triggers": [
+      "end of day wrap up",
+      "wrap up work",
+      "finish my day",
+      "दिन का काम समाप्त करो"
+    ],
+    "enabled": true,
+    "steps": [
+      {
+        "id": "step-eod-scan",
+        "type": "rescan_workspace",
+        "label": "Index New & Modified Files",
+        "labelHi": "नई और संशोधित फ़ाइलें इंडेक्स करें"
+      },
+      {
+        "id": "step-eod-task",
+        "type": "create_task",
+        "label": "Queue Tomorrow's Top 3 Priorities",
+        "labelHi": "कल की 3 प्रमुख प्राथमिकताएँ जोड़ें",
+        "taskTitle": "Review top 3 priorities for tomorrow morning",
+        "taskPriority": "medium"
+      },
+      {
+        "id": "step-eod-cloud",
+        "type": "open_section",
+        "label": "Open Cloud Sync Backup",
+        "labelHi": "क्लाउड सिंक बैकअप खोलें",
+        "section": "cloud"
+      }
+    ],
+    "createdAt": "2026-12-08T11:06:20.774Z",
+    "updatedAt": "2026-12-08T11:06:20.774Z",
+    "lastRunAt": null,
+    "runCount": 0
+  }
+]

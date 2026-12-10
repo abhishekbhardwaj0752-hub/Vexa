@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-08T10:42:43Z",
+  "next_seq": 1009,
+  "files": [
+    {
+      "file_id": "JRV-1001",
+      "relative_path": "finance/q4_budget_summary.csv",
+      "tags": [
+        "finance",
+        "q4",
+        "review"
+      ],
+      "comments": [
+        {
+          "id": "cmt-0639ef8c",
+          "author": "Jarvis",
+          "text": "Flagged software subscriptions variance for December reconciliation.",
+          "created_at": "2026-12-08T09:56:09Z"
+        }
+      ],
+      "indexed_at": "2026-12-08T09:56:09Z"
+    },
+    {
+      "file_id": "JRV-1002",
+      "relative_path": "projects/jarvis_architecture.md",
+      "tags": [
+        "architecture",
+        "engineering",
+        "jarvis"
+      ],
+      "comments": [
+        {
+          "id": "cmt-c8c3ed62",
+          "author": "Jarvis",
+          "text": "Python stdlib-only design keeps deployment portable across workstation and laptop.",
+          "created_at": "2026-12-08T09:56:09Z"
+        }
+      ],
+      "indexed_at": "2026-12-08T09:56:09Z"
+    },
+    {
+      "file_id": "JRV-1003",
+      "relative_path": "legal/apartment_lease_2026.txt",
+      "tags": [
+        "housing",
+        "important",
+        "legal"
+      ],
+      "comments": [
+        {
+          "id": "cmt-17071f6f",
+          "author": "Jarvis",
+          "text": "Check renewal clause before end of year.",
+          "created_at": "2026-12-08T09:56:09Z"
+        }
+      ],
+      "indexed_at": "2026-12-08T09:56:09Z"
+    },
+    {
+      "file_id": "JRV-1004",
+      "relative_path": "notes/weekly_standup_notes.md",
+      "tags": [
+        "meetings",
+        "planning",
+        "weekly"
+      ],
+      "comments": [
+        {
+          "id": "cmt-3955e784",
+          "author": "Jarvis",
+          "text": "Action item assigned to verify archive script permissions.",
+          "created_at": "2026-12-08T09:56:10Z"
+        }
+      ],
+      "indexed_at": "2026-12-08T09:56:10Z"
+    },
+    {
+      "file_id": "JRV-1005",
+      "relative_path": "scripts/backup_sync.sh",
+      "tags": [
+        "automation",
+        "devices",
+        "scripts"
+      ],
+      "comments": [
+        {
+          "id": "cmt-49ae4e13",
+          "author": "Jarvis",
+          "text": "Verified dry-run on macOS and Ubuntu workstations.",
+          "created_at": "2026-12-08T09:56:10Z"
+        }
+      ],
+      "indexed_at": "2026-12-08T09:56:10Z"
+    },
+    {
+      "file_id": "JRV-1006",
+      "relative_path": "finance/tax_receipts_checklist.md",
+      "tags": [
+        "2026",
+        "finance",
+        "taxes"
+      ],
+      "comments": [
+        {
+          "id": "cmt-c7c4bd56",
+          "author": "Jarvis",
+          "text": "Need to attach Q4 monitor invoice once billing email arrives.",
+          "created_at": "2026-12-08T09:56:10Z"
+        }
+      ],
+      "indexed_at": "2026-12-08T09:56:10Z"
+    },
+    {
+      "file_id": "JRV-1007",
+      "relative_path": "config/device_sync_profile.json",
+      "tags": [
+        "config",
+        "devices"
+      ],
+      "comments": [
+        {
+          "id": "cmt-1b272d37",
+          "author": "Jarvis",
+          "text": "Default sync profile shared across registered devices.",
+          "created_at": "2026-12-08T09:56:10Z"
+        }
+      ],
+      "indexed_at": "2026-12-08T09:56:10Z"
+    }
+  ]
+}

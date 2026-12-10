@@ -1,0 +1,11 @@
+{
+  "name": "Jugaadu Jarvis",
+  "description": "Your personal AI assistant for managing files and streamlining daily tasks across all your devices.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,774 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Hardened Global Primitives
+    // ------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true
+        || (
+          request.auth.token.phone_number is string
+          && request.auth.token.phone_number.size() >= 7
+          && request.auth.token.phone_number.size() <= 24
+        )
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints (Synchronized with firebase-blueprint.json)
+    // ------------------------------------------------------------------
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'phoneNumber', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'phoneNumber', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() <= 254
+        && data.phoneNumber is string
+        && data.phoneNumber.size() <= 24
+        && data.phoneNumber.matches('^$|^\\+[1-9][0-9]{6,15}$')
+        && (data.email.size() >= 3 || data.phoneNumber.size() >= 7)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConnectedDevice(data, userId, deviceId) {
+      return data.keys().hasAll([
+          'deviceId', 'ownerId', 'name', 'platform', 'browser',
+          'os', 'status', 'autoSync', 'lastSeenAt', 'registeredAt'
+        ])
+        && data.keys().hasOnly([
+          'deviceId', 'ownerId', 'name', 'platform', 'browser',
+          'os', 'status', 'autoSync', 'lastSeenAt', 'registeredAt'
+        ])
+        && data.deviceId is string
+        && data.deviceId.size() >= 1
+        && data.deviceId.size() <= 64
+        && data.deviceId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.deviceId == deviceId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.platform is string
+        && data.platform in ['desktop', 'laptop', 'mobile', 'tablet', 'web']
+        && data.browser is string
+        && data.browser.size() >= 1
+        && data.browser.size() <= 60
+        && data.os is string
+        && data.os.size() >= 1
+        && data.os.size() <= 60
+        && data.status is string
+        && data.status in ['online', 'idle', 'offline']
+        && data.autoSync is bool
+        && data.lastSeenAt is timestamp
+        && data.registeredAt is timestamp;
+    }
+
+    function isValidTagList(tags) {
+      return tags is list
+        && tags.size() <= 20
+        && (tags.size() == 0 || (tags[0] is string && tags[0].size() >= 1 && tags[0].size() <= 48));
+    }
+
+    function isValidSyncedFile(data, userId, fileId) {
+      return data.keys().hasAll([
+          'fileId', 'ownerId', 'name', 'relativePath', 'extension', 'mimeType',
+          'sizeBytes', 'sha256', 'tags', 'textContent',
+          'sourceDeviceId', 'sourceDeviceName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fileId', 'ownerId', 'name', 'relativePath', 'extension', 'mimeType',
+          'sizeBytes', 'sha256', 'tags', 'textContent',
+          'sourceDeviceId', 'sourceDeviceName', 'createdAt', 'updatedAt'
+        ])
+        && data.fileId is string
+        && data.fileId.size() >= 1
+        && data.fileId.size() <= 64
+        && data.fileId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.fileId == fileId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 255
+        && data.relativePath is string
+        && data.relativePath.size() >= 1
+        && data.relativePath.size() <= 512
+        && data.extension is string
+        && data.extension.size() <= 32
+        && data.mimeType is string
+        && data.mimeType.size() >= 1
+        && data.mimeType.size() <= 128
+        && data.sizeBytes is int
+        && data.sizeBytes >= 0
+        && data.sizeBytes <= 1073741824
+        && data.sha256 is string
+        && data.sha256.size() == 64
+        && data.sha256.matches('^[a-f0-9]{64}$')
+        && isValidTagList(data.tags)
+        && data.textContent is string
+        && data.textContent.size() <= 120000
+        && data.sourceDeviceId is string
+        && data.sourceDeviceId.size() >= 1
+        && data.sourceDeviceId.size() <= 64
+        && data.sourceDeviceId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.sourceDeviceName is string
+        && data.sourceDeviceName.size() >= 1
+        && data.sourceDeviceName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFileComment(data, userId, fileId, commentId) {
+      return data.keys().hasAll(['commentId', 'fileId', 'ownerId', 'author', 'text', 'createdAt'])
+        && data.keys().hasOnly(['commentId', 'fileId', 'ownerId', 'author', 'text', 'createdAt'])
+        && data.commentId is string
+        && data.commentId.size() >= 1
+        && data.commentId.size() <= 64
+        && data.commentId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.commentId == commentId
+        && data.fileId is string
+        && data.fileId.size() >= 1
+        && data.fileId.size() <= 64
+        && data.fileId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.fileId == fileId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.author is string
+        && data.author.size() >= 1
+        && data.author.size() <= 64
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFileTransfer(data, userId, transferId) {
+      return data.keys().hasAll([
+          'transferId', 'ownerId', 'fileId', 'fileName', 'relativePath',
+          'sizeBytes', 'sha256', 'textContent', 'sourceDeviceId',
+          'sourceDeviceName', 'targetDeviceId', 'targetDeviceName',
+          'action', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'transferId', 'ownerId', 'fileId', 'fileName', 'relativePath',
+          'sizeBytes', 'sha256', 'textContent', 'sourceDeviceId',
+          'sourceDeviceName', 'targetDeviceId', 'targetDeviceName',
+          'action', 'status', 'createdAt', 'updatedAt', 'completedAt'
+        ])
+        && data.transferId is string
+        && data.transferId.size() >= 1
+        && data.transferId.size() <= 64
+        && data.transferId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.transferId == transferId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.fileId is string
+        && data.fileId.size() >= 1
+        && data.fileId.size() <= 64
+        && data.fileId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.fileName is string
+        && data.fileName.size() >= 1
+        && data.fileName.size() <= 255
+        && data.relativePath is string
+        && data.relativePath.size() >= 1
+        && data.relativePath.size() <= 512
+        && data.sizeBytes is int
+        && data.sizeBytes >= 0
+        && data.sizeBytes <= 1073741824
+        && data.sha256 is string
+        && data.sha256.size() == 64
+        && data.sha256.matches('^[a-f0-9]{64}$')
+        && data.textContent is string
+        && data.textContent.size() <= 120000
+        && data.sourceDeviceId is string
+        && data.sourceDeviceId.size() >= 1
+        && data.sourceDeviceId.size() <= 64
+        && data.sourceDeviceId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.sourceDeviceName is string
+        && data.sourceDeviceName.size() >= 1
+        && data.sourceDeviceName.size() <= 80
+        && data.targetDeviceId is string
+        && data.targetDeviceId.size() >= 1
+        && data.targetDeviceId.size() <= 64
+        && data.targetDeviceId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.targetDeviceName is string
+        && data.targetDeviceName.size() >= 1
+        && data.targetDeviceName.size() <= 80
+        && data.action is string
+        && data.action in ['send-copy', 'open-on-device', 'mirror-sync']
+        && data.status is string
+        && data.status in ['queued', 'completed', 'failed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('completedAt' in data) || data.completedAt is timestamp);
+    }
+
+    function isValidAutomationRule(data, userId, automationId) {
+      return data.keys().hasAll([
+          'automationId', 'ownerId', 'name', 'triggerType', 'triggerFilter',
+          'actionType', 'actionTarget', 'enabled', 'runCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'automationId', 'ownerId', 'name', 'triggerType', 'triggerFilter',
+          'actionType', 'actionTarget', 'enabled', 'runCount',
+          'lastRunAt', 'lastRunSummary', 'createdAt', 'updatedAt'
+        ])
+        && data.automationId is string
+        && data.automationId.size() >= 1
+        && data.automationId.size() <= 64
+        && data.automationId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.automationId == automationId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.triggerType is string
+        && data.triggerType in ['on-file-created', 'on-tag-added', 'manual-command', 'scheduled-sync']
+        && data.triggerFilter is string
+        && data.triggerFilter.size() >= 1
+        && data.triggerFilter.size() <= 120
+        && data.actionType is string
+        && data.actionType in ['organize-by-type', 'transfer-to-device', 'add-tags', 'mirror-all-devices']
+        && data.actionTarget is string
+        && data.actionTarget.size() >= 1
+        && data.actionTarget.size() <= 160
+        && data.enabled is bool
+        && data.runCount is int
+        && data.runCount >= 0
+        && data.runCount <= 1000000
+        && (!('lastRunAt' in data) || data.lastRunAt is timestamp)
+        && (!('lastRunSummary' in data) || (data.lastRunSummary is string && data.lastRunSummary.size() <= 240))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyTask(data, userId, taskId) {
+      return data.keys().hasAll([
+          'taskId', 'ownerId', 'title', 'priority', 'dueDate',
+          'linkedFileId', 'targetDeviceId', 'targetDeviceName',
+          'sourceDeviceName', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'taskId', 'ownerId', 'title', 'priority', 'dueDate',
+          'linkedFileId', 'targetDeviceId', 'targetDeviceName',
+          'sourceDeviceName', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.taskId is string
+        && data.taskId.size() >= 1
+        && data.taskId.size() <= 64
+        && data.taskId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.taskId == taskId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 240
+        && data.priority is string
+        && data.priority in ['low', 'medium', 'high']
+        && data.dueDate is string
+        && data.dueDate.size() <= 40
+        && data.linkedFileId is string
+        && data.linkedFileId.size() <= 64
+        && (data.linkedFileId == '' || data.linkedFileId.matches('^[a-zA-Z0-9_\\-]+$'))
+        && data.targetDeviceId is string
+        && data.targetDeviceId.size() >= 1
+        && data.targetDeviceId.size() <= 64
+        && data.targetDeviceId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.targetDeviceName is string
+        && data.targetDeviceName.size() >= 1
+        && data.targetDeviceName.size() <= 80
+        && data.sourceDeviceName is string
+        && data.sourceDeviceName.size() >= 1
+        && data.sourceDeviceName.size() <= 80
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatHistoryMessage(data, userId, messageId) {
+      return data.keys().hasAll([
+          'messageId', 'ownerId', 'chatId', 'chatTitle', 'role', 'text',
+          'language', 'mode', 'deviceLabel', 'safetyBlocked', 'createdAt', 'expiresAt'
+        ])
+        && data.keys().hasOnly([
+          'messageId', 'ownerId', 'chatId', 'chatTitle', 'role', 'text',
+          'language', 'mode', 'deviceLabel', 'safetyBlocked', 'createdAt', 'expiresAt'
+        ])
+        && data.messageId is string
+        && data.messageId.size() >= 1
+        && data.messageId.size() <= 64
+        && data.messageId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.messageId == messageId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.chatId is string
+        && data.chatId.size() >= 1
+        && data.chatId.size() <= 64
+        && data.chatId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.chatTitle is string
+        && data.chatTitle.size() >= 1
+        && data.chatTitle.size() <= 80
+        && data.role is string
+        && data.role in ['user', 'assistant']
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 16000
+        && data.language is string
+        && data.language in ['en', 'hi']
+        && data.mode is string
+        && data.mode in ['auto', 'web']
+        && data.deviceLabel is string
+        && data.deviceLabel.size() >= 1
+        && data.deviceLabel.size() <= 64
+        && data.safetyBlocked is bool
+        && data.createdAt is timestamp
+        && data.expiresAt is timestamp;
+    }
+
+    function isValidQuizHistoryRecord(data, userId, quizId) {
+      return data.keys().hasAll([
+          'quizId', 'ownerId', 'quizType', 'subject', 'topic', 'classLevel',
+          'score', 'totalQuestions', 'percentage', 'timeTakenSeconds',
+          'language', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'quizId', 'ownerId', 'quizType', 'subject', 'topic', 'classLevel',
+          'score', 'totalQuestions', 'percentage', 'timeTakenSeconds',
+          'language', 'missedQuestionsJson', 'createdAt'
+        ])
+        && data.quizId is string
+        && data.quizId.size() >= 1
+        && data.quizId.size() <= 64
+        && data.quizId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.quizId == quizId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.quizType is string
+        && data.quizType in ['ncert', 'snap']
+        && data.subject is string
+        && data.subject.size() >= 1
+        && data.subject.size() <= 80
+        && data.topic is string
+        && data.topic.size() >= 1
+        && data.topic.size() <= 160
+        && data.classLevel is int
+        && data.classLevel >= 0
+        && data.classLevel <= 10
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 50
+        && data.totalQuestions is int
+        && data.totalQuestions >= 1
+        && data.totalQuestions <= 50
+        && data.score <= data.totalQuestions
+        && data.percentage is int
+        && data.percentage >= 0
+        && data.percentage <= 100
+        && data.timeTakenSeconds is int
+        && data.timeTakenSeconds >= 0
+        && data.timeTakenSeconds <= 7200
+        && data.language is string
+        && data.language in ['en', 'hi']
+        && (!('missedQuestionsJson' in data) || (data.missedQuestionsJson is string && data.missedQuestionsJson.size() <= 24000))
+        && data.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------
+
+    // Private User Profile (PII strictly restricted to verified owner)
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'phoneNumber', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Connected Devices Registry
+      match /devices/{deviceId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(deviceId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(deviceId)
+          && isValidConnectedDevice(incoming(), userId, deviceId)
+          && incoming().registeredAt == request.time
+          && incoming().lastSeenAt == request.time;
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(deviceId)
+          && isValidConnectedDevice(incoming(), userId, deviceId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().deviceId == existing().deviceId
+          && (!('registeredAt' in existing()) || incoming().registeredAt == existing().registeredAt || incoming().registeredAt == request.time)
+          && incoming().lastSeenAt == request.time
+          && (
+            // Action: Heartbeat or device profile refresh
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'platform', 'browser', 'os', 'status', 'autoSync', 'lastSeenAt', 'registeredAt', 'autoAcceptTransfers', 'createdAt'
+            ])
+            ||
+            // Action: Rename or toggle autoSync preference
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'platform', 'autoSync', 'lastSeenAt'
+            ])
+            ||
+            // Action: Status only
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'lastSeenAt'
+            ])
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(deviceId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Synced Workspace Files
+      match /files/{fileId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(fileId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(fileId)
+          && isValidSyncedFile(incoming(), userId, fileId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(fileId)
+          && isValidSyncedFile(incoming(), userId, fileId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().fileId == existing().fileId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Sync file metadata and textContent
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'relativePath', 'extension', 'mimeType', 'sizeBytes',
+              'sha256', 'tags', 'textContent',
+              'sourceDeviceId', 'sourceDeviceName', 'updatedAt'
+            ])
+            ||
+            // Action: Update tags only
+            incoming().diff(existing()).affectedKeys().hasOnly(['tags', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(fileId)
+          && existing().ownerId == request.auth.uid;
+
+        // Per-File Comments Subcollection (Master Gate checks parent SyncedFile atomically)
+        match /comments/{commentId} {
+          allow get: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(fileId)
+            && isValidId(commentId)
+            && (resource == null || existing().ownerId == request.auth.uid);
+
+          allow list: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(fileId)
+            && existing().ownerId == request.auth.uid;
+
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(fileId)
+            && isValidId(commentId)
+            && isValidFileComment(incoming(), userId, fileId, commentId)
+            && incoming().createdAt == request.time
+            && existsAfter(/databases/$(database)/documents/users/$(userId)/files/$(fileId))
+            && getAfter(/databases/$(database)/documents/users/$(userId)/files/$(fileId)).data.ownerId == request.auth.uid;
+
+          allow update: if false;
+
+          allow delete: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(fileId)
+            && isValidId(commentId)
+            && existing().ownerId == request.auth.uid;
+        }
+      }
+
+      // Cross-Device File Transfers Queue
+      match /transfers/{transferId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(transferId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(transferId)
+          && isValidFileTransfer(incoming(), userId, transferId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (!('completedAt' in incoming()) || incoming().completedAt == request.time);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(transferId)
+          && isValidFileTransfer(incoming(), userId, transferId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().transferId == existing().transferId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && existing().status == 'queued'
+          && incoming().status in ['completed', 'failed']
+          && incoming().completedAt == request.time
+          && (
+            // Action: Transition transfer status from queued to completed/failed
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedAt', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(transferId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Cross-Device Automation Rules
+      match /automations/{automationId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(automationId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(automationId)
+          && isValidAutomationRule(incoming(), userId, automationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(automationId)
+          && isValidAutomationRule(incoming(), userId, automationId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().automationId == existing().automationId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle enabled state
+            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt'])
+            ||
+            // Action: Record automation execution run
+            (
+              incoming().lastRunAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'runCount', 'lastRunAt', 'lastRunSummary', 'updatedAt'
+              ])
+            )
+            ||
+            // Action: Edit rule configuration
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'triggerType', 'triggerFilter', 'actionType',
+              'actionTarget', 'enabled', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(automationId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Per-User Daily Tasks
+      match /tasks/{taskId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isValidDailyTask(incoming(), userId, taskId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isValidDailyTask(incoming(), userId, taskId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().taskId == existing().taskId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle completion status
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            ||
+            // Action: Edit task details
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'priority', 'dueDate', 'linkedFileId',
+              'targetDeviceId', 'targetDeviceName', 'sourceDeviceName',
+              'completed', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Per-User Rolling 24-Hour Chat History
+      match /chatMessages/{messageId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isValidChatHistoryMessage(incoming(), userId, messageId)
+          && incoming().createdAt == request.time
+          && incoming().expiresAt > request.time
+          && incoming().expiresAt <= request.time + duration.value(24, 'h') + duration.value(5, 'm');
+
+        allow update: if false;
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Per-User Revision Time Quiz History
+      match /quizHistory/{quizId} {
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(quizId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(quizId)
+          && isValidQuizHistoryRecord(incoming(), userId, quizId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(quizId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
